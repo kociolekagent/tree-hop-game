@@ -103,8 +103,11 @@ func _update_game(delta: float) -> void:
 		if player.distance_to(frog.pos) < 43.0 and frog.pos.y > player.y - 20.0:
 			game_over = true
 			best = maxi(best, score)
-	if player.y < camera_y + 180.0:
-		camera_y = player.y - 180.0
+	# Keep the climber in the lower-middle of the screen while ascending.
+	# The old 180 px threshold made the camera wait until the character was
+	# almost off-screen, especially during the first few jumps.
+	if player.y < camera_y + 300.0:
+		camera_y = player.y - 300.0
 		_generate_more()
 	if player.y > camera_y + H + 100.0:
 		game_over = true
