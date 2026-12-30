@@ -2,8 +2,8 @@ extends Node2D
 
 const W := 960.0
 const H := 540.0
-const GRAVITY := 1050.0
-const JUMP_POWER := -610.0
+const GRAVITY := 1100.0
+const JUMP_POWER := -660.0
 const PLAYER_SPEED := 300.0
 const PLATFORM_W := 122.0
 const PLATFORM_H := 18.0
@@ -38,7 +38,8 @@ func _new_game() -> void:
 	score = 0
 	game_over = false
 	game_started = false
-	landed = false
+	# The character starts standing on the first tree. A jump is now explicit.
+	landed = true
 	time_alive = 0.0
 	jump_hint = 0.0
 	platforms.clear()
@@ -48,7 +49,8 @@ func _new_game() -> void:
 	var y := 345.0
 	for i in 12:
 		x = clamp(x + rng.randf_range(-175, 175), 115.0, 845.0)
-		y -= rng.randf_range(92, 130)
+		# Keep every next tree inside a comfortable jump height.
+		y -= rng.randf_range(78, 102)
 		platforms.append({"pos": Vector2(x, y), "kind": i % 3, "seed": i + 2})
 		if i > 1 and i % 3 == 2:
 			frogs.append({"pos": Vector2(rng.randf_range(80, 880), y + 230), "speed": rng.randf_range(35, 75), "phase": rng.randf_range(0, 6.28)})
@@ -75,16 +77,21 @@ func _unhandled_input(event: InputEvent) -> void:
 func _update_game(delta: float) -> void:
 	var axis := Input.get_axis("move_left", "move_right")
 	velocity.x = move_toward(velocity.x, axis * PLAYER_SPEED, 1600.0 * delta)
-	velocity.y += GRAVITY * delta
+	if not landed:
+		velocity.y += GRAVITY * delta
 	var previous_bottom := player.y + 38.0
-	player += velocity * delta
+	if not landed:
+		player += velocity * delta
 	player.x = wrapf(player.x, 70.0, W - 70.0)
-	landed = false
+	if landed:
+		velocity.y = 0.0
+	else:
+		landed = false
 	for p in platforms:
 		var top: float = p.pos.y
 		if velocity.y >= 0 and previous_bottom <= top + 5.0 and player.y + 38.0 >= top and player.y + 38.0 <= top + 24.0 and abs(player.x - p.pos.x) < PLATFORM_W * 0.5 + 32.0:
 			player.y = top - 38.0
-			velocity.y = JUMP_POWER
+			velocity.y = 0.0
 			landed = true
 			score = maxi(score, int((430.0 - top) / 10.0))
 			game_started = true
@@ -109,8 +116,8 @@ func _generate_more() -> void:
 		if p.pos.y < top_y + 400.0:
 			last_x = p.pos.x
 	while top_y > highest_y - 900.0:
-		last_x = clamp(last_x + rng.randf_range(-190, 190), 105.0, 855.0)
-		highest_y -= rng.randf_range(95, 135)
+		last_x = clamp(last_x + rng.randf_range(-150, 150), 105.0, 855.0)
+		highest_y -= rng.randf_range(78, 102)
 		platforms.append({"pos": Vector2(last_x, highest_y), "kind": rng.randi_range(0, 2), "seed": rng.randi()})
 		if platforms.size() % 3 == 0:
 			frogs.append({"pos": Vector2(rng.randf_range(60, 900), highest_y + 235), "speed": rng.randf_range(40, 90), "phase": rng.randf_range(0, 6.28)})
