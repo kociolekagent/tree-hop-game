@@ -46,7 +46,8 @@ func _new_game() -> void:
 	frogs.clear()
 	platforms.append({"pos": Vector2(220, 445), "kind": 0, "seed": 1})
 	var x := 390.0
-	var y := 345.0
+	# Generate the first target from the starting tree, not 100 px above it.
+	var y := 445.0
 	for i in 12:
 		x = clamp(x + rng.randf_range(-175, 175), 115.0, 845.0)
 		# Keep every next tree inside a comfortable jump height.
